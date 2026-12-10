@@ -7,8 +7,6 @@ def start_spark():
         .getOrCreate()
     return spark
 
-spark = start_spark()
-
 def create_fact_sales(spark, data_path="./data"):
     orders_df = spark.read.csv(f"{data_path}/olist_orders_dataset.csv", header=True, inferSchema=True)
     items_df = spark.read.csv(f"{data_path}/olist_order_items_dataset.csv", header=True, inferSchema=True)
@@ -23,10 +21,6 @@ def create_fact_sales(spark, data_path="./data"):
         )
     
     return fact_sales
-
-#test
-sales_df = create_fact_sales(spark)
-sales_df.show(5)
 
 from pyspark.sql.functions import sum as _sum
 
@@ -45,10 +39,6 @@ def calculate_category_revenue(spark, fact_sales_df, data_path="./data"):
         .orderBy(col("total_revenue").desc())
     
     return category_revenue
-
-# test
-revenue_df = calculate_category_revenue(spark, sales_df)
-revenue_df.show(10)
 
 from pyspark.sql.functions import sum as _sum, desc, count, avg
 
@@ -75,3 +65,11 @@ def get_order_volume_by_hour(spark, fact_sales_df):
         .groupBy("hour") \
         .count() \
         .orderBy(desc("count"))
+
+
+if __name__ == "__main__":
+    # Quick look at the transforms without loading anything into MySQL
+    spark = start_spark()
+    sales_df = create_fact_sales(spark)
+    sales_df.show(5)
+    calculate_category_revenue(spark, sales_df).show(10)

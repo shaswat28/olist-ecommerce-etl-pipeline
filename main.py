@@ -1,4 +1,6 @@
+import os
 import sys
+
 from extract import extract_data
 from transform import start_spark, create_fact_sales, calculate_category_revenue, get_top_spending_customers, get_shipping_efficiency, get_order_volume_by_hour
 from load import load_to_mysql
@@ -7,7 +9,7 @@ def run_pipeline():
     print("Starting Olist Data Pipeline")
     
     try:
-        file_map = extract_data("./data")
+        extract_data("./data")
         
         spark = start_spark()
         fact_sales = create_fact_sales(spark)
@@ -16,7 +18,7 @@ def run_pipeline():
         shipping_costs = get_shipping_efficiency(spark, "./data")
         hourly_trends = get_order_volume_by_hour(spark, fact_sales)
 
-        db_password = "" 
+        db_password = os.environ.get("MYSQL_PASSWORD", "")
         load_to_mysql(fact_sales, "fact_sales", db_password)
         load_to_mysql(category_revenue, "category_revenue_report", db_password)
         load_to_mysql(top_customers, "top_spending_customers", db_password)
